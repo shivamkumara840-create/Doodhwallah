@@ -1,0 +1,158 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Products</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1032">
+  <style>
+    .section-head .btn.primary { white-space:nowrap; }
+    .product .img { height: 190px; }
+    .no-results{display:none; margin-top:18px;}
+    @media(max-width:600px){ .product .img { height: 170px; } }
+  </style>
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}">
+        <div class="logo"></div>
+        <div>
+          <div style="font-size:16px;">Doodhwallah</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'products' %}" class="active">Products</a>
+        <a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="{% url 'contact' %}">Contact</a>
+      </nav>
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger"><span></span></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'products' %}">Products</a>
+      <a href="{% url 'location' %}">📍 <span id="dwLocationTextMobile">Select Location</span></a>
+      <a href="{% url 'cart' %}">Cart</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      <div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-head reveal">
+    <div>
+      <h2>Products</h2>
+      <p>Milk, curd, paneer, ghee and essentials — add to cart instantly.</p>
+    </div>
+    <a class="btn primary" href="{% url 'cart' %}">Go to Cart →</a>
+  </div>
+
+  <div class="toolbar reveal">
+    <input class="input" id="search" placeholder="Search products"/>
+    <div style="display:flex; gap:10px;">
+      <select class="select" id="category"></select>
+      <select class="select" id="sort">
+        <option value="popular">Sort: Popular</option>
+        <option value="priceLow">Price: Low to High</option>
+        <option value="priceHigh">Price: High to Low</option>
+        <option value="rating">Rating</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="products-grid" id="grid">
+    {% for p in products %}
+    <div class="product reveal" data-name="{{ p.name|lower }}" data-category="{{ p.category }}" data-price="{{ p.price }}" data-rating="{{ p.rating }}">
+      <div class="img">
+        {% if p.img_front %}
+          <img src="{{ p.img_front.url }}" alt="{{ p.name }}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:12px;" onerror="this.onerror=null;this.src='{% static 'assets/img/placeholder.png' %}'">
+        {% elif p.img_back %}
+          <img src="{{ p.img_back.url }}" alt="{{ p.name }}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:12px;" onerror="this.onerror=null;this.src='{% static 'assets/img/placeholder.png' %}'">
+        {% elif p.img_nutrition %}
+          <img src="{{ p.img_nutrition.url }}" alt="{{ p.name }}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:12px;" onerror="this.onerror=null;this.src='{% static 'assets/img/placeholder.png' %}'">
+        {% else %}
+          <img src="{% static 'assets/img/placeholder.png' %}" alt="{{ p.name }}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:12px;">
+        {% endif %}
+      </div>
+      <div class="body">
+        <div class="title">{{ p.name }}</div>
+        <div class="meta">
+          <div class="small">⭐ {{ p.rating }} • {{ p.unit }}</div>
+          <div class="price">₹{{ p.price }}</div>
+        </div>
+        <div class="kicker"><span class="badge">✨ {{ p.tag|default:'Fresh' }}</span></div>
+        <div class="actions">
+          <a class="btn" href="{% url 'product_detail' p.slug %}">View</a>
+          <button class="btn primary" onclick="addToCart('{{ p.slug }}',1)">Add</button>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="notice">No products found in database.</div>
+    {% endfor %}
+  </div>
+  <div class="notice no-results" id="noResults">No matching products found.</div>
+</main>
+
+<footer id="siteFooter"></footer>
+
+{{ products_data|json_script:"dw-products" }}
+{{ categories|json_script:"dw-categories" }}
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=1032"></script>
+<script>
+window.DW_PRODUCTS = JSON.parse(document.getElementById("dw-products").textContent || "[]");
+window.DW_CATEGORIES = JSON.parse(document.getElementById("dw-categories").textContent || '["All"]');
+const grid = document.getElementById("grid");
+const search = document.getElementById("search");
+const cat = document.getElementById("category");
+const sort = document.getElementById("sort");
+const noResults = document.getElementById("noResults");
+
+function applyFilters(){
+  const term = (search.value || "").toLowerCase().trim();
+  const category = cat.value || "All";
+  const mode = sort.value || "popular";
+  const cards = Array.from(grid.querySelectorAll('.product'));
+
+  cards.sort((a,b)=>{
+    const ap = Number(a.dataset.price || 0), bp = Number(b.dataset.price || 0);
+    const ar = Number(a.dataset.rating || 0), br = Number(b.dataset.rating || 0);
+    if(mode === 'priceLow') return ap - bp;
+    if(mode === 'priceHigh') return bp - ap;
+    if(mode === 'rating') return br - ar;
+    return 0;
+  }).forEach(card => grid.appendChild(card));
+
+  let visible = 0;
+  cards.forEach(card => {
+    const name = card.dataset.name || '';
+    const cardCat = card.dataset.category || '';
+    const okTerm = !term || name.includes(term) || cardCat.toLowerCase().includes(term);
+    const okCat = category === 'All' || cardCat === category;
+    const show = okTerm && okCat;
+    card.style.display = show ? '' : 'none';
+    if(show) visible++;
+  });
+  noResults.style.display = visible ? 'none' : 'block';
+}
+
+cat.innerHTML = window.DW_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+const initialCategory = new URLSearchParams(location.search).get('cat');
+if(initialCategory && window.DW_CATEGORIES.includes(initialCategory)) cat.value = initialCategory;
+search.addEventListener('input', applyFilters);
+cat.addEventListener('change', applyFilters);
+sort.addEventListener('change', applyFilters);
+applyFilters();
+</script>
+</body>
+</html>

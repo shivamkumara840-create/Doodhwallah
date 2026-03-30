@@ -1,0 +1,209 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Checkout</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1031">
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}">
+        <div class="logo"></div>
+        <div>
+          <div style="font-size:16px;">Doodhwallah</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <!-- ✅ Location pill -->
+        <a href="{% url 'location' %}" class="loc-pill">
+          📍 <span id="dwLocationText">Select Location</span>
+        </a>
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'products' %}">Products</a>
+
+        
+
+        <a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="{% url 'contact' %}">Contact</a>
+      </nav>
+
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'products' %}">Products</a>
+
+
+      <!-- ✅ Location in mobile -->
+      <a href="{% url 'location' %}">📍 <span id="dwLocationTextMobile">Select Location</span></a>
+
+      <a href="{% url 'cart' %}">Cart</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      <div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-head reveal">
+    <div>
+      <h2>Checkout Summary</h2>
+      <p>Confirm items + delivery address, then proceed to payment.</p>
+    </div>
+    <a class="btn" href="{% url 'cart' %}">← Back to Cart</a>
+  </div>
+
+  <div class="cart-grid">
+    <div class="panel reveal">
+      <h3 style="margin-bottom:10px;">Delivery Location</h3>
+      <div class="notice" id="locBox"></div>
+
+      <h3 style="margin:14px 0 10px;">Delivery Address</h3>
+      <div class="notice" id="addrBox"></div>
+      <div style="margin-top:10px;">
+        <a class="btn" href="{% url 'address' %}">Edit Address</a>
+        <a class="btn" href="{% url 'location' %}">Change Location</a>
+      </div>
+    </div>
+
+    <div class="panel reveal">
+      <h3>Order Summary</h3>
+      <div id="sumItems" style="display:grid; gap:10px; margin-top:12px;"></div>
+
+      <div style="margin-top:14px; display:grid; gap:8px;">
+        <div style="display:flex; justify-content:space-between;"><span class="small">Subtotal</span><strong id="sub">₹0</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span class="small">Delivery</span><strong id="del">₹16</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span class="small">Handling</span><strong id="hand">₹5</strong></div>
+        <hr style="border:none;border-top:1px solid rgba(13,27,42,0.10); margin:6px 0;">
+        <div style="display:flex; justify-content:space-between; font-size:18px;"><span><strong>Total</strong></span><strong id="tot">₹0</strong></div>
+      </div>
+
+      <div class="notice" id="warn" style="display:none;"></div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn primary" id="payBtn">Proceed to Payment →</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+
+
+{{ products_data|json_script:"dw-products" }}
+<script>window.DW_PRODUCTS = JSON.parse(document.getElementById("dw-products").textContent || "[]");</script>
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=1031"></script>
+
+<script>
+  const DELIVERY = 16, HANDLING = 5;
+
+  function calcSummary(){
+    const cart = getCart();
+    let subtotal = 0;
+
+    cart.forEach(ci=>{
+      const p = (window.DW_PRODUCTS||[]).find(x=>x.id===ci.id);
+      if(p) subtotal += (p.price * Number(ci.qty || 0));
+    });
+
+    document.getElementById("sub").textContent = money(subtotal);
+    document.getElementById("del").textContent = money(DELIVERY);
+    document.getElementById("hand").textContent = money(HANDLING);
+    document.getElementById("tot").textContent = money(subtotal + DELIVERY + HANDLING);
+  }
+
+  // ✅ guards (don’t allow address without login/location/cart)
+  (function guard(){
+    const user = JSON.parse(localStorage.getItem("dw_user_current") || "null");
+    if(!user){ location.href="{% url 'login' %}"; return; }
+
+    const loc = getLocation();
+    if(!loc){ location.href="{% url 'location' %}"; return; }
+
+    const cart = getCart();
+    if(!cart.length){ location.href="{% url 'cart' %}"; return; }
+  })();
+
+  // show location
+  const loc = getLocation();
+  const locLine = document.getElementById("locLine");
+  if(locLine) locLine.textContent = locationLabel(loc);
+
+  // prefill user + last address if available
+  const user = JSON.parse(localStorage.getItem("dw_user_current") || "null");
+  const lastAddr = JSON.parse(localStorage.getItem("dw_last_address") || "null");
+
+  if(user){
+    document.getElementById("fullName").value = user.name || "";
+    document.getElementById("phone").value = user.phone || "";
+  }
+  if(loc){
+    document.getElementById("city").value = loc.city || "";
+    document.getElementById("area").value = loc.area || "";
+  }
+  if(lastAddr){
+    // optional autofill
+    document.getElementById("pincode").value = lastAddr.pincode || "";
+    document.getElementById("house").value = lastAddr.house || "";
+    document.getElementById("street").value = lastAddr.street || "";
+  }
+
+  calcSummary();
+
+  // ✅ submit
+  const form = document.getElementById("addrForm");
+  const err = document.getElementById("err");
+
+  function showErr(msg){
+    if(err){
+      err.style.display = "block";
+      err.textContent = msg;
+    }
+    toast(msg);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  form.addEventListener("submit", (e)=>{
+    e.preventDefault();
+    if(err) err.style.display = "none";
+
+    const data = {
+      fullName: (document.getElementById("fullName").value || "").trim(),
+      phone: (document.getElementById("phone").value || "").replace(/\s+/g,"").trim(),
+      pincode: (document.getElementById("pincode").value || "").replace(/\s+/g,"").trim(),
+      house: (document.getElementById("house").value || "").trim(),
+      street: (document.getElementById("street").value || "").trim(),
+      city: (document.getElementById("city").value || "").trim(),
+      area: (document.getElementById("area").value || "").trim()
+    };
+
+    // ✅ validations
+    if(!data.fullName) return showErr("Enter full name.");
+    if(!/^\d{10}$/.test(data.phone)) return showErr("Enter valid 10 digit phone number.");
+    if(!/^\d{6}$/.test(data.pincode)) return showErr("Enter valid 6 digit pincode.");
+    if(!data.house) return showErr("Enter house/flat/building.");
+    if(!data.city) return showErr("Enter city.");
+    if(!data.area) return showErr("Enter area.");
+
+    // ✅ save address properly
+    localStorage.setItem("dw_checkout_address", JSON.stringify(data));
+    localStorage.setItem("dw_last_address", JSON.stringify(data));
+
+    toast("Address saved ✅ Moving to payment…");
+    setTimeout(()=> location.href = "{% url 'payment' %}", 400);
+  });
+</script>
+</body>
+</html>

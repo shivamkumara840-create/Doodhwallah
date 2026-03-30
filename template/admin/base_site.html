@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Doodhwallah Admin{% endblock %}
+
+{% block branding %}
+<div id="site-name" class="dw-branding">
+  <a href="{% url 'admin:index' %}">Doodhwallah Admin</a>
+  <span class="dw-badge">Admin Panel</span>
+</div>
+{% endblock %}
+
+{% block userlinks %}
+  {% if site_url %}
+    <a href="{{ site_url }}">View site</a> /
+  {% endif %}
+  {% if user.has_usable_password %}
+    <a href="{% url 'admin:password_change' %}">Change password</a> /
+  {% endif %}
+  <a href="{% url 'admin_logout' %}">Log out</a>
+{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}?v=5">
+{% endblock %}

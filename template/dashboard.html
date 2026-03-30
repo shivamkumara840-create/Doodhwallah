@@ -1,0 +1,244 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • My Profile</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=103">
+  <style>
+    .dash-hero{display:grid;grid-template-columns:1.25fr .95fr;gap:18px;align-items:stretch;}
+    .dash-intro,.dash-side,.dash-card{background:rgba(255,255,255,.94);border:1px solid rgba(13,27,42,.10);border-radius:24px;box-shadow:0 18px 45px rgba(0,0,0,.06);}
+    .dash-intro{padding:22px;display:grid;grid-template-columns:90px 1fr;gap:18px;align-items:center;background:linear-gradient(135deg, rgba(255,255,255,.98), rgba(239,246,255,.96));}
+    .dash-avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid rgba(37,99,235,.15);background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:1000;color:#2563eb;}
+    .dash-side{padding:22px;display:flex;flex-direction:column;justify-content:center;gap:10px;}
+    .dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px;}
+    .kpi{padding:18px;border-radius:22px;background:rgba(255,255,255,.95);border:1px solid rgba(13,27,42,.08);box-shadow:0 10px 30px rgba(0,0,0,.04);}
+    .kpi .num{font-size:28px;font-weight:1000;margin-top:10px;}
+    .dash-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px;}
+    .dash-card{padding:20px;}
+    .mini-order{padding:14px;border-radius:18px;border:1px solid rgba(13,27,42,.08);background:#fff;margin-top:12px;}
+    .mini-order-top,.payment-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;}
+    .track-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;}
+    .step{padding:10px 8px;border-radius:14px;border:1px solid rgba(13,27,42,.10);background:#fff;text-align:center;font-size:12px;font-weight:900;opacity:.45;}
+    .step.active{opacity:1;background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.2);}
+    .address-card,.payment-row{padding:14px;border-radius:18px;border:1px solid rgba(13,27,42,.08);background:#fff;margin-top:12px;}
+    .dash-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+    .subtle{color:var(--muted);font-weight:800;}
+    @media(max-width:980px){.dash-hero,.dash-grid{grid-template-columns:1fr;}.dash-kpis{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:640px){.dash-intro{grid-template-columns:1fr;}.dash-kpis{grid-template-columns:1fr;}.track-bar{grid-template-columns:1fr;}}
+  </style>
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}"><div class="logo"></div><div><div style="font-size:16px;">Doodhwallah</div><div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div></div></a>
+      <nav class="nav-links"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a><a href="{% url 'contact' %}">Contact</a></nav>
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart</a><a href="{% url 'contact' %}">Contact</a><div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div></div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-head reveal">
+    <div>
+      <h2>My Profile</h2>
+      <p>Manage your profile, orders, payments and saved addresses from one place.</p>
+    </div>
+    <div class="dash-actions">
+      <a class="btn" href="{% url 'products' %}">Continue Shopping</a>
+      <a class="btn primary" href="{% url 'orders' %}">My Orders</a>
+    </div>
+  </div>
+
+  <section class="dash-hero reveal">
+    <div class="dash-intro">
+      {% if profile and profile.profile_picture %}
+      <img class="dash-avatar" src="{{ profile.profile_picture.url }}" alt="Profile picture">
+      {% else %}
+      <div class="dash-avatar">{{ current_user_data.name|slice:':1'|upper }}</div>
+      {% endif %}
+      <div>
+        <div class="badge">Welcome back</div>
+        <h3 style="margin-top:12px;">{{ current_user_data.name }}</h3>
+        <p class="subtle" style="margin-top:8px;">{{ current_user_data.email }}{% if current_user_data.phone %} • {{ current_user_data.phone }}{% endif %}</p>
+        <div class="dash-actions">
+          <a class="btn primary" href="{% url 'edit_profile' %}">Edit Profile</a>
+          <a class="btn ghost" href="{% url 'address' %}">Manage Address</a>
+          <a class="btn ghost" href="{% url 'payment' %}">Payment History</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-side">
+      <div class="subtle">Default Delivery Address</div>
+      {% if default_address %}
+      <div style="font-weight:1000;">{{ default_address.label }}{% if default_address.is_default %} • Default{% endif %}</div>
+      <div style="line-height:1.7;">{{ default_address.full_address }}</div>
+      {% else %}
+      <div style="font-weight:1000;">No default address added yet.</div>
+      <div class="subtle">Add one so checkout becomes faster.</div>
+      {% endif %}
+      <div class="dash-actions">
+        <a class="btn" href="{% url 'address' %}">Add / Update Address</a>
+        <a class="btn ghost" href="{% url 'contact' %}">Need Help?</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="dash-kpis reveal">
+    {% for stat in quick_stats %}
+    <div class="kpi">
+      <div class="subtle">{{ stat.label }}</div>
+      <div class="num">{{ stat.value }}</div>
+      <div class="subtle" style="margin-top:6px;">{{ stat.hint }}</div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="dash-grid">
+    <div>
+      <div class="dash-card reveal">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h3>Latest Order Tracking</h3>
+            <p>See current order progress instantly.</p>
+          </div>
+          <a class="btn" href="{% url 'orders' %}">View All</a>
+        </div>
+        {% if latest_order %}
+        <div class="mini-order">
+          <div class="mini-order-top">
+            <div>
+              <div style="font-weight:1000;">{{ latest_order.order_id }}</div>
+              <div class="subtle" style="margin-top:6px;">{{ latest_order.created_at }}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:1000;">₹{{ latest_order.total }}</div>
+              <div class="badge" style="margin-top:8px;">{{ latest_order.status_label }}</div>
+            </div>
+          </div>
+          <div style="margin-top:10px; line-height:1.7;">
+            <strong>Payment:</strong> {{ latest_order.payment_method }}<br>
+            <strong>Delivery:</strong> {{ latest_order.location_area|default:'Location pending' }}
+            {% if latest_order.latest_tracking and latest_order.latest_tracking.note %}<br><strong>Latest update:</strong> {{ latest_order.latest_tracking.note }}{% endif %}
+          </div>
+          <div class="track-bar">
+            {% for step in tracking_steps %}
+            <div class="step {% if forloop.counter0 <= latest_order.progress_index %}active{% endif %}">{% if step == "out_for_delivery" %}Out for Delivery{% else %}{{ step|title }}{% endif %}</div>
+            {% endfor %}
+          </div>
+        </div>
+        {% else %}
+        <div class="notice" style="display:block; margin-top:14px;">No orders placed yet. Start shopping to see your profile activity here.</div>
+        {% endif %}
+      </div>
+
+      <div class="dash-card reveal" style="margin-top:18px;">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h3>Recent Orders</h3>
+            <p>Your latest purchases in one glance.</p>
+          </div>
+        </div>
+        {% if orders_qs %}
+          {% for order in orders_qs %}
+          <div class="mini-order">
+            <div class="mini-order-top">
+              <div>
+                <div style="font-weight:1000;">{{ order.order_id }}</div>
+                <div class="subtle" style="margin-top:6px;">{{ order.created_at }}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:1000;">₹{{ order.total }}</div>
+                <div class="subtle" style="margin-top:6px;">{{ order.status_label }}</div>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              {% for item in order.items.all|slice:':3' %}
+              <div class="subtle">• {{ item.product_name }} × {{ item.quantity }}</div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+        <div class="notice" style="display:block; margin-top:14px;">No recent order data available.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="dash-card reveal">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h3>Recent Payments</h3>
+            <p>Track your payment status clearly.</p>
+          </div>
+        </div>
+        {% if recent_payments %}
+          {% for pay in recent_payments %}
+          <div class="payment-row">
+            <div>
+              <div style="font-weight:1000;">{{ pay.payment_id }}</div>
+              <div class="subtle" style="margin-top:6px;">{{ pay.payment_method }} • {{ pay.created_at }}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:1000;">₹{{ pay.amount }}</div>
+              <div class="badge" style="margin-top:8px;">{{ pay.get_status_display }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="notice" style="display:block; margin-top:14px;">No payment record found yet.</div>
+        {% endif %}
+      </div>
+
+      <div class="dash-card reveal" style="margin-top:18px;">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h3>Saved Addresses</h3>
+            <p>Keep your delivery locations updated.</p>
+          </div>
+        </div>
+        {% if addresses %}
+          {% for addr in addresses %}
+          <div class="address-card">
+            <div style="font-weight:1000;">{{ addr.label }}{% if addr.is_default %} • Default{% endif %}</div>
+            <div class="subtle" style="margin-top:8px; line-height:1.7;">{{ addr.full_address }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="notice" style="display:block; margin-top:14px;">No address saved yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</main>
+
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=103"></script>
+
+
+
+<script>
+(function(){
+  try {
+    const user = window.CURRENT_USER || null;
+    if (user && (user.is_staff || user.is_superuser)) {
+      const a = document.createElement('a');
+      a.href = '/admin-dashboard/';
+      a.textContent = 'Open Admin Dashboard';
+      a.style.cssText = 'position:fixed;right:20px;bottom:20px;background:#1f2937;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-weight:700;z-index:9999;box-shadow:0 8px 20px rgba(0,0,0,.2)';
+      document.body.appendChild(a);
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>

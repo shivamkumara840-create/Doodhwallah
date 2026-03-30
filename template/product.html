@@ -1,0 +1,120 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Product</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1032">
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}"><div class="logo"></div><div><div style="font-size:16px;">Doodhwallah</div><div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div></div></a>
+      <nav class="nav-links">
+        <a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a><a href="{% url 'contact' %}">Contact</a>
+      </nav>
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'location' %}">📍 <span id="dwLocationTextMobile">Select Location</span></a><a href="{% url 'cart' %}">Cart</a><a href="{% url 'contact' %}">Contact</a><div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-head reveal">
+    <div>
+      <h2 id="pName">{% if selected_product %}{{ selected_product.name }}{% else %}Product{% endif %}</h2>
+      <p id="pDesc">{% if selected_product %}{{ selected_product.description|default:'Fresh dairy product.' }}{% else %}Loading product details...{% endif %}</p>
+    </div>
+    <a class="btn" href="{% url 'products' %}">← Back to Products</a>
+  </div>
+
+  <div class="product-page">
+    <div class="p-slider reveal" id="productSlider">
+      <div class="track" id="sliderTrack"></div>
+      <button class="navBtn prev" id="prevBtn" aria-label="Previous">‹</button>
+      <button class="navBtn next" id="nextBtn" aria-label="Next">›</button>
+      <div class="dots" id="sliderDots"></div>
+    </div>
+
+    <div class="product-details reveal">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <span class="badge" id="pTag">✨ {% if selected_product %}{{ selected_product.tag|default:'Fresh' }}{% endif %}</span>
+        <span class="badge" id="pRate">⭐ {% if selected_product %}{{ selected_product.rating }}{% endif %}</span>
+        <span class="badge" id="pUnit">{% if selected_product %}{{ selected_product.unit }}{% else %}1 unit{% endif %}</span>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="price-big" id="pPrice">{% if selected_product %}₹{{ selected_product.price }}{% else %}₹0{% endif %}</div>
+        <div class="small" style="margin-top:4px;color:var(--muted); font-weight:800;">Fresh delivery • Safe packed • On-time</div>
+      </div>
+      <div class="qty-row" style="margin-top:18px;">
+        <button class="btn" id="minus" type="button">−</button>
+        <input class="input" id="qty" value="1" inputmode="numeric" style="width:80px;text-align:center;font-weight:900;"/>
+        <button class="btn" id="plus" type="button">+</button>
+      </div>
+      <button class="btn primary addCartBtn" id="addBtn" type="button">Add to Cart</button>
+      <div class="notice" style="margin-top:12px;">Tip: Use the slider to view front, nutrition and back images.</div>
+    </div>
+  </div>
+</main>
+
+
+<footer id="siteFooter"></footer>
+
+{{ products_data|json_script:"dw-products" }}
+{% if selected_product %}{{ selected_product.slug|json_script:"dw-selected-id" }}{% endif %}
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=1032"></script>
+<script>
+window.DW_PRODUCTS = JSON.parse(document.getElementById('dw-products').textContent || '[]');
+const selectedFromTemplate = document.getElementById('dw-selected-id');
+const selectedId = selectedFromTemplate ? JSON.parse(selectedFromTemplate.textContent) : (new URLSearchParams(location.search).get('id') || '');
+const product = window.DW_PRODUCTS.find(p => p.id === selectedId) || window.DW_PRODUCTS[0];
+const placeholder = '/static/assets/img/placeholder.png';
+
+function initSlider(images){
+  const track = document.getElementById('sliderTrack');
+  const dots = document.getElementById('sliderDots');
+  const prev = document.getElementById('prevBtn');
+  const next = document.getElementById('nextBtn');
+  const list = (images && images.length) ? images : [placeholder];
+  let index = 0;
+  track.innerHTML = list.map(src => `<div class="slide"><img src="${src}" alt="product image" onerror="this.onerror=null;this.src='${placeholder}'"></div>`).join('');
+  dots.innerHTML = list.map((_,i)=>`<button class="dot ${i===0?'active':''}" data-i="${i}"></button>`).join('');
+  function paint(){
+    track.style.transform = `translateX(-${index * 100}%)`;
+    dots.querySelectorAll('.dot').forEach((d,i)=> d.classList.toggle('active', i===index));
+  }
+  prev.style.display = next.style.display = list.length > 1 ? '' : 'none';
+  prev.onclick = ()=>{ index = (index - 1 + list.length) % list.length; paint(); };
+  next.onclick = ()=>{ index = (index + 1) % list.length; paint(); };
+  dots.querySelectorAll('.dot').forEach(dot => dot.onclick = ()=>{ index = Number(dot.dataset.i || 0); paint(); });
+  paint();
+}
+
+if(product){
+  document.getElementById('pName').textContent = product.name;
+  document.getElementById('pDesc').textContent = product.desc || 'Fresh dairy product.';
+  document.getElementById('pTag').textContent = `✨ ${product.tag || 'Fresh'}`;
+  document.getElementById('pRate').textContent = `⭐ ${product.rating || 0}`;
+  document.getElementById('pUnit').textContent = product.unit || '1 unit';
+  document.getElementById('pPrice').textContent = money(product.price);
+  initSlider(product.images || []);
+  document.getElementById('addBtn').onclick = ()=>{
+    const qty = Math.max(1, Number(document.getElementById('qty').value || 1));
+    addToCart(product.id, qty);
+  };
+}
+
+document.getElementById('minus').onclick = ()=>{ const q = document.getElementById('qty'); q.value = Math.max(1, Number(q.value||1)-1); };
+document.getElementById('plus').onclick = ()=>{ const q = document.getElementById('qty'); q.value = Math.max(1, Number(q.value||1)+1); };
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Checkout Summary</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1031">
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}">
+        <div class="logo"></div>
+        <div>
+          <div style="font-size:16px;">Doodhwallah</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'products' %}">Products</a>
+        <a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="{% url 'contact' %}">Contact</a>
+      </nav>
+
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'products' %}">Products</a>
+        <a href="{% url 'cart' %}">Cart</a>
+        <a href="{% url 'contact' %}">Contact</a>
+      <div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-head reveal">
+    <div>
+      <h2>Checkout Summary</h2>
+      <p>Confirm location + address, then proceed to payment.</p>
+    </div>
+    <a class="btn" href="{% url 'cart' %}">← Back to Cart</a>
+  </div>
+
+  <div class="cart-grid">
+    <div class="panel reveal">
+      <h3>Delivery Location</h3>
+      <div class="notice" id="locBox"></div>
+      <a class="btn" href="{% url 'location' %}?next={% url 'checkout-summary' %}">Change Location</a>
+
+      <div style="height:14px"></div>
+
+      <h3>Delivery Address</h3>
+      <div class="notice" id="addrBox"></div>
+      <a class="btn" id="editAddrBtn" href="{% url 'address' %}?next={% url 'checkout-summary' %}">Edit Address</a>
+    </div>
+
+    <div class="panel reveal">
+      <h3>Order Summary</h3>
+
+      <div style="margin-top:12px; display:grid; gap:8px;">
+        <div style="display:flex; justify-content:space-between;"><span class="small">Subtotal</span><strong id="sub">₹0</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span class="small">Delivery</span><strong id="del">₹0</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span class="small">Handling</span><strong id="hand">₹0</strong></div>
+        <hr style="border:none;border-top:1px solid rgba(13,27,42,0.10); margin:6px 0;">
+        <div style="display:flex; justify-content:space-between; font-size:18px;"><span><strong>Total</strong></span><strong id="tot">₹0</strong></div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <a class="btn primary" id="payBtn" href="{% url 'payment' %}">Proceed to Payment →</a>
+      </div>
+
+      <div class="notice" id="note" style="display:none;"></div>
+    </div>
+  </div>
+</main>
+
+
+
+
+{{ products_data|json_script:"dw-products" }}
+<script>window.DW_PRODUCTS = JSON.parse(document.getElementById("dw-products").textContent || "[]");</script>
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=1031"></script>
+<script>
+  const locBox = document.getElementById("locBox");
+  const addrBox = document.getElementById("addrBox");
+  const subEl = document.getElementById("sub");
+  const delEl = document.getElementById("del");
+  const handEl = document.getElementById("hand");
+  const totEl = document.getElementById("tot");
+  const note = document.getElementById("note");
+
+  // build / read snapshot
+  let snap = getCheckout();
+  if(!snap) snap = buildCheckout(16, 5);
+  if(!snap || !snap.items || !snap.items.length){
+    toast('Your cart is empty 🛒');
+    location.href = '{% url 'cart' %}';
+  }
+
+  const loc = getLocation();
+  if(!loc){
+    toast("Select location first 📍");
+    location.href = "{% url 'location' %}?next={% url 'checkout-summary' %}";
+  }
+
+  const addr = getAddress();
+
+  locBox.textContent = loc?.area ? `${loc.area} (${loc.city || ""})` : "Not selected";
+  addrBox.textContent = addr?.full
+    ? addr.full
+    : "Address not saved yet. Click “Edit Address” to add.";
+
+  subEl.textContent = money(snap.subtotal);
+  delEl.textContent = money(snap.delivery);
+  handEl.textContent = money(snap.handling);
+  totEl.textContent = money(snap.total);
+
+  document.getElementById("payBtn").addEventListener('click', (e)=>{
+    if(!hasCartItems()){
+      e.preventDefault();
+      note.style.display='block';
+      note.textContent='Your cart is empty. Add at least one product before payment.';
+      toast('Cart is empty 🛒');
+      location.href = '{% url 'cart' %}';
+      return;
+    }
+    const user = currentUser();
+    if(!user){
+      e.preventDefault();
+      toast("Please login first ✅");
+      location.href = "{% url 'login' %}?next={% url 'payment' %}";
+      return;
+    }
+    const a = getAddress();
+    if(!a || !a.full){
+      e.preventDefault();
+      note.style.display="block";
+      note.textContent = "Please add delivery address before payment.";
+      return;
+    }
+    buildCheckout(16, 5);
+  });
+</script>
+</body>
+</html>

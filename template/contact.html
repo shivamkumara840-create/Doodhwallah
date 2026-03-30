@@ -1,0 +1,53 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Contact</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1033">
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}"><div class="logo"></div><div><div style="font-size:16px;">Doodhwallah</div><div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div></div></a>
+      <nav class="nav-links"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a><a href="{% url 'contact' %}">Contact</a></nav>
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart</a><a href="{% url 'contact' %}">Contact</a><div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div></div>
+  </div>
+</header>
+
+<main class="form-wrap">
+  <div class="form-card reveal">
+    <h2>Contact Us</h2>
+    <p>Need help with delivery, order issue, or products? Send a message.</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="{% if message.tags == 'error' %}error{% else %}notice{% endif %}" style="display:block; margin:10px 0;">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field"><label>Your Name</label><input name="name" required placeholder="Your name" value="{% if current_user_data %}{{ current_user_data.name }}{% endif %}"/></div>
+      <div class="field"><label>Email</label><input name="email" type="email" required placeholder="you@example.com" value="{% if current_user_data %}{{ current_user_data.email }}{% endif %}"/></div>
+      <div class="field"><label>Message</label><textarea name="message" required placeholder="Write your message..."></textarea></div>
+      <button class="btn primary" type="submit" style="width:100%; margin-top:10px;">Send Message</button>
+    </form>
+  </div>
+</main>
+
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=1033"></script>
+
+<footer id="siteFooter"></footer>
+
+</body>
+</html>

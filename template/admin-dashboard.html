@@ -1,0 +1,316 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Admin Dashboard</title>
+  <style>
+    :root{
+      --bg:#f6fbff;
+      --panel:#ffffff;
+      --line:rgba(13,27,42,.08);
+      --text:#0d1b2a;
+      --muted:#4b5b6b;
+      --brand:#2a7de1;
+      --brand2:#4fd1ff;
+      --success:#059669;
+      --warn:#d97706;
+      --danger:#dc2626;
+      --shadow:0 18px 45px rgba(17,24,39,.08);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:radial-gradient(1200px 600px at 10% 0%, rgba(79,209,255,0.22), transparent 60%), radial-gradient(1000px 500px at 90% 20%, rgba(42,125,225,0.18), transparent 60%), linear-gradient(180deg, var(--bg), #ffffff);color:var(--text)}
+    a{text-decoration:none;color:inherit}
+    .shell{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    .sidebar{background:linear-gradient(180deg,#2a7de1,#4fd1ff 70%,#7edfff);color:#fff;padding:26px 20px;position:sticky;top:0;height:100vh;box-shadow:0 18px 40px rgba(42,125,225,.16)}
+    .brand{display:flex;gap:14px;align-items:center;padding:12px 10px;border-radius:20px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px)}
+    .brand-logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,#ffffff,#ecf8ff);color:#2a7de1;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;box-shadow:0 12px 24px rgba(42,125,225,.20)}
+    .brand small,.subtle{color:#eef8ff}
+    .side-title{margin:28px 12px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:#edf8ff;font-weight:800}
+    .side-links{display:grid;gap:10px}
+    .side-link{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);display:flex;justify-content:space-between;gap:12px;align-items:center;transition:.2s ease;backdrop-filter:blur(10px)}
+    .side-link:hover{transform:translateY(-2px);background:rgba(255,255,255,.24)}
+    .pill{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.26);font-size:12px;font-weight:800;color:#0d1b2a}
+    .main{padding:28px}
+    .topbar{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+    .topbar h1{margin:0;font-size:34px}
+    .top-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{padding:12px 18px;border-radius:16px;font-weight:800;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);color:var(--text)}
+    .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:none;box-shadow:0 12px 24px rgba(42,125,225,.16)}
+    .hero{margin-top:22px;background:linear-gradient(135deg,#2a7de1,#4fd1ff 70%,#8ee5ff);padding:24px;border-radius:28px;color:#fff;box-shadow:var(--shadow);display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:center}
+    .hero-card{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:18px;backdrop-filter:blur(10px)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .stat{padding:20px}
+    .label{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .value{font-size:32px;font-weight:900;margin-top:12px}
+    .hint{margin-top:8px;color:var(--muted);font-weight:700}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:20px}
+    .section{padding:22px}
+    .section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+    .section-head h3{margin:0;font-size:22px}
+    .mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .status-box{padding:16px;border:1px solid var(--line);border-radius:18px;background:#fbfcff}
+    .status-box strong{display:block;font-size:26px;margin-top:8px}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:14px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+    th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .status{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;background:#eef7ff;color:#2a7de1}
+    .status.warn{background:#fff7ed;color:#c2410c}
+    .status.success{background:#ecfdf5;color:#047857}
+    .status.danger{background:#fef2f2;color:#b91c1c}
+    .list{display:grid;gap:12px}
+    .item{padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff}
+    .item-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .muted{color:var(--muted)}
+    .quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .quick-link{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#fff,#f4fbff);transition:.2s ease}
+    .quick-link:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+    .empty{padding:18px;border:1px dashed #cbd5e1;border-radius:18px;color:var(--muted);font-weight:700;background:#fafcff}
+    @media(max-width:1100px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.hero,.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:700px){.main{padding:16px}.stats,.mini-grid,.quick-grid{grid-template-columns:1fr}.topbar h1{font-size:28px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">D</div>
+        <div>
+          <div style="font-weight:900;font-size:18px;">Doodhwallah</div>
+          <small>Admin Control Center</small>
+        </div>
+      </div>
+
+      <div class="side-title">Management</div>
+      <div class="side-links">
+        {% for link in quick_links %}
+        <a class="side-link" href="{{ link.url }}">
+          <div>
+            <div style="font-weight:900;">{{ link.title }}</div>
+            <small class="subtle">{{ link.desc }}</small>
+          </div>
+          <span class="pill">Open</span>
+        </a>
+        {% endfor %}
+      </div>
+
+      <div class="side-title">Shortcuts</div>
+      <div class="side-links">
+        <a class="side-link" href="/admin/"><span>Django Admin Home</span><span class="pill">Admin</span></a>
+        <a class="side-link" href="{{ admin_logout_url }}"><span>Log out securely</span><span class="pill">Exit</span></a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <div class="label" style="font-size:12px;">Welcome back</div>
+          <h1>{{ admin_profile_name }}</h1>
+          <div class="muted" style="margin-top:6px;font-weight:700;">Dedicated dashboard for products, orders, customers, messages and payments.</div>
+        </div>
+        <div class="top-actions">
+          <a class="btn" href="/admin/">Open Django Admin</a>
+          <a class="btn primary" href="{{ admin_logout_url }}">Log out</a>
+        </div>
+      </div>
+
+      <section class="hero">
+        <div>
+          <div class="label" style="color:#4c6f8e;">Store Overview</div>
+          <h2 style="margin:10px 0 8px;font-size:30px;">Welcome to Doodhwallah Admin ! , Here you can manage our system smoothly.</h2>
+          <p style="margin:0;color:#4c6f8e;line-height:1.7;max-width:700px;">Track revenue, monitor low stock items, review recent orders, check customer signups and read support messages without jumping between multiple pages.</p>
+        </div>
+        <div class="hero-card">
+          <div class="item-top">
+            <div>
+              <div class="label" style="color:#4c6f8e;">Support Inbox</div>
+              <div style="font-size:30px;font-weight:900;margin-top:8px;">{{ total_messages }}</div>
+            </div>
+            <span class="status">Live</span>
+          </div>
+          <div style="margin-top:14px;color:#e5edff;line-height:1.7;">Use the quick links on the left to jump directly to products, orders, payments, customers and messages.</div>
+        </div>
+      </section>
+
+      <section class="stats">
+        {% for stat in stat_cards %}
+        <div class="card stat">
+          <div class="label">{{ stat.label }}</div>
+          <div class="value">{{ stat.value }}</div>
+          <div class="hint">{{ stat.hint }}</div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <section class="grid">
+        <div>
+          <div class="card section">
+            <div class="section-head">
+              <div>
+                <h3>Recent Orders</h3>
+                <div class="muted">Latest customer orders with value and progress.</div>
+              </div>
+              <a class="btn" href="{% url 'admin:dairy_order_changelist' %}">Manage Orders</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Created</th></tr>
+                </thead>
+                <tbody>
+                {% for order in recent_orders %}
+                  <tr>
+                    <td><strong>{{ order.order_id }}</strong><div class="muted">{{ order.payment_method }}</div></td>
+                    <td>{{ order.full_name }}<div class="muted">{{ order.phone }}</div></td>
+                    <td>₹{{ order.total }}</td>
+                    <td>
+                      <span class="status {% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'packed' or order.status == 'out_for_delivery' %}warn{% endif %}">
+                        {{ order.status_label }}
+                      </span>
+                    </td>
+                    <td>{{ order.created_at|date:"d M Y, h:i A" }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="5"><div class="empty">No orders available yet.</div></td></tr>
+                {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card section" style="margin-top:18px;">
+            <div class="section-head">
+              <div>
+                <h3>Quick Management</h3>
+                <div class="muted">Most-used admin sections for daily work.</div>
+              </div>
+            </div>
+            <div class="quick-grid">
+              {% for link in quick_links %}
+              <a class="quick-link" href="{{ link.url }}">
+                <div style="font-weight:900;font-size:18px;">{{ link.title }}</div>
+                <div class="muted" style="margin-top:8px;line-height:1.6;">{{ link.desc }}</div>
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card section">
+            <div class="section-head">
+              <div>
+                <h3>Order Status Snapshot</h3>
+                <div class="muted">Order pipeline at a glance.</div>
+              </div>
+            </div>
+            <div class="mini-grid">
+              {% for item in order_status_cards %}
+              <div class="status-box">
+                <div class="label">{{ item.label }}</div>
+                <strong>{{ item.count }}</strong>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="card section" style="margin-top:18px;">
+            <div class="section-head">
+              <div>
+                <h3>Payment Status</h3>
+                <div class="muted">Track collections and pending payments.</div>
+              </div>
+            </div>
+            <div class="mini-grid">
+              {% for item in payment_status_cards %}
+              <div class="status-box">
+                <div class="label">{{ item.label }}</div>
+                <strong>{{ item.count }}</strong>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="card section" style="margin-top:18px;">
+            <div class="section-head">
+              <div>
+                <h3>Low Stock Products</h3>
+                <div class="muted">Products that need attention soon.</div>
+              </div>
+              <a class="btn" href="{% url 'admin:dairy_product_changelist' %}">View Products</a>
+            </div>
+            <div class="list">
+              {% for product in low_stock_products %}
+              <div class="item">
+                <div class="item-top">
+                  <div>
+                    <div style="font-weight:900;">{{ product.name }}</div>
+                    <div class="muted" style="margin-top:6px;">{{ product.category }} • ₹{{ product.price }}</div>
+                  </div>
+                  <span class="status {% if product.stock == 0 %}danger{% else %}warn{% endif %}">Stock {{ product.stock }}</span>
+                </div>
+              </div>
+              {% empty %}
+              <div class="empty">Great job. No low stock items right now.</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="card section" style="margin-top:18px;">
+            <div class="section-head">
+              <div>
+                <h3>New Customers</h3>
+                <div class="muted">Most recent registrations.</div>
+              </div>
+            </div>
+            <div class="list">
+              {% for customer in recent_customers %}
+              <div class="item">
+                <div class="item-top">
+                  <div>
+                    <div style="font-weight:900;">{% if customer.profile.full_name %}{{ customer.profile.full_name }}{% else %}{{ customer.username }}{% endif %}</div>
+                    <div class="muted" style="margin-top:6px;">{{ customer.email }}</div>
+                  </div>
+                  <div class="muted" style="font-weight:800;">{{ customer.date_joined|date:"d M Y" }}</div>
+                </div>
+              </div>
+              {% empty %}
+              <div class="empty">No new customer data found.</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="card section" style="margin-top:18px;">
+            <div class="section-head">
+              <div>
+                <h3>Recent Messages</h3>
+                <div class="muted">Latest customer queries from contact form.</div>
+              </div>
+            </div>
+            <div class="list">
+              {% for msg in recent_messages %}
+              <div class="item">
+                <div class="item-top">
+                  <div>
+                    <div style="font-weight:900;">{{ msg.name }}</div>
+                    <div class="muted" style="margin-top:6px;">{{ msg.email }}</div>
+                  </div>
+                  <div class="muted" style="font-weight:800;">{{ msg.created_at|date:"d M, h:i A" }}</div>
+                </div>
+                <div style="margin-top:10px;line-height:1.6;">{{ msg.message|truncatechars:120 }}</div>
+              </div>
+              {% empty %}
+              <div class="empty">No messages available.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

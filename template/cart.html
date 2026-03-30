@@ -1,0 +1,272 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Cart</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1031">
+
+  <style>
+    .cart-item{
+      display:flex; justify-content:space-between; gap:16px;
+      padding:16px; border-radius:18px;
+      background:rgba(255,255,255,.92);
+      box-shadow:0 16px 40px rgba(0,0,0,.08);
+      align-items:center; margin-bottom:14px;
+    }
+    .cart-left{display:flex; gap:14px; align-items:center; min-width:62%;}
+    .cart-thumb{
+      width:92px; height:92px; border-radius:16px;
+      background:linear-gradient(180deg, rgba(255,255,255,.95), rgba(240,248,255,.95));
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden; border:1px solid rgba(0,0,0,.06); flex:0 0 auto;
+    }
+    .cart-img{width:100%; height:100%; object-fit:contain; padding:8px;}
+    .cart-info{display:flex; flex-direction:column; gap:6px; min-width:0;}
+    .cart-cat{font-size:12px; font-weight:800; color:rgba(0,0,0,.55);}
+    .cart-name{
+      font-size:16px; font-weight:900; line-height:1.15;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:360px;
+    }
+    .cart-meta{font-size:12px; font-weight:800; color:rgba(0,0,0,.55);}
+    .cart-qty{
+      margin-top:6px; display:flex; align-items:center; gap:10px;
+      padding:8px 10px; border-radius:14px;
+      background:rgba(255,255,255,.8); border:1px solid rgba(0,0,0,.06);
+      width:max-content;
+    }
+    .qty-btn{
+      width:34px; height:34px; border-radius:12px;
+      border:1px solid rgba(0,0,0,.08); background:#fff;
+      font-weight:900; cursor:pointer;
+    }
+    .qty-val{min-width:22px; text-align:center; font-weight:900;}
+    .cart-right{display:flex; flex-direction:column; align-items:flex-end; gap:8px; min-width:120px;}
+    .cart-each{font-size:12px; font-weight:800; color:rgba(0,0,0,.55);}
+    .cart-price{font-size:18px; font-weight:1000;}
+    .cart-remove{border:none; background:transparent; color:#1d4ed8; font-weight:900; cursor:pointer;}
+    @media(max-width:720px){
+      .cart-item{flex-direction:column; align-items:stretch;}
+      .cart-left{min-width:auto;}
+      .cart-right{align-items:flex-start;}
+      .cart-name{max-width:100%;}
+    }
+  </style>
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}">
+        <div class="logo"></div>
+        <div>
+          <div style="font-size:16px;">Doodhwallah</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'products' %}">Products</a>
+        <a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="{% url 'contact' %}">Contact</a>
+      </nav>
+
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'products' %}">Products</a>
+
+
+      <!-- ✅ Location in mobile -->
+      <a href="{% url 'location' %}">📍 <span id="dwLocationTextMobile">Select Location</span></a>
+
+      <a href="{% url 'cart' %}">Cart</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      <div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-head reveal">
+    <div>
+      <h2>Your Cart</h2>
+      <p>Update quantities, remove items and checkout.</p>
+    </div>
+    <a class="btn" href="{% url 'products' %}">← Continue Shopping</a>
+  </div>
+
+  <div class="cart-grid">
+    <div class="reveal">
+      <div id="items"></div>
+      <div class="notice" id="emptyBox">Your cart is empty. Add some fresh items 🥛</div>
+    </div>
+
+    <div class="panel reveal">
+      <h2>Order Summary</h2>
+      <p class="small">Transparent pricing.</p>
+
+      <div style="margin-top:12px; display:grid; gap:8px;">
+        <div style="display:flex; justify-content:space-between;"><span class="small">Subtotal</span><strong id="sub">₹0</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span class="small">Delivery</span><strong id="del">₹16</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span class="small">Handling</span><strong id="hand">₹5</strong></div>
+        <hr style="border:none;border-top:1px solid rgba(13,27,42,0.10); margin:6px 0;">
+        <div style="display:flex; justify-content:space-between; font-size:18px;"><span><strong>Total</strong></span><strong id="tot">₹0</strong></div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn primary" id="checkoutBtn" type="button">Checkout</button>
+        <button class="btn ghost" id="clearBtn">Clear Cart</button>
+      </div>
+
+      <div class="notice" id="checkoutNote" style="display:none;"></div>
+    </div>
+  </div>
+</main>
+
+
+
+{{ products_data|json_script:"dw-products" }}
+<script>window.DW_PRODUCTS = JSON.parse(document.getElementById("dw-products").textContent || "[]");</script>
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=1031"></script>
+
+<script>
+  const itemsEl = document.getElementById("items");
+  const emptyBox = document.getElementById("emptyBox");
+  const subEl = document.getElementById("sub");
+  const delEl = document.getElementById("del");
+  const handEl = document.getElementById("hand");
+  const totEl = document.getElementById("tot");
+  const checkoutNote = document.getElementById("checkoutNote");
+
+  const DELIVERY = 0;
+  const HANDLING = 0;
+
+  function productImage(p){
+    return (p && p.images && p.images[0]) ? p.images[0] : "/static/assets/img/placeholder.png";
+  }
+
+  function render(){
+    const cart = getCart();
+    const validItems = cart.map(ci => {
+      const p = window.DW_PRODUCTS.find(x => x.id === ci.id);
+      if(!p) return null;
+      return { ci, p, qty: Math.max(1, Number(ci.qty) || 1) };
+    }).filter(Boolean);
+
+    if(validItems.length !== cart.length){
+      setCart(validItems.map(({ci, qty}) => ({ id: ci.id, qty })));
+    }
+
+    if(validItems.length === 0){
+      itemsEl.innerHTML = "";
+      emptyBox.style.display = "block";
+      subEl.textContent = money(0);
+      delEl.textContent = money(DELIVERY);
+      handEl.textContent = money(HANDLING);
+      totEl.textContent = money(DELIVERY + HANDLING);
+      updateCartCount();
+      document.getElementById('checkoutBtn').disabled = true;
+      checkoutNote.style.display = 'block';
+      checkoutNote.textContent = 'Your cart is empty. Add products before checkout.';
+      return;
+    }
+
+    emptyBox.style.display = "none";
+    checkoutNote.style.display = 'none';
+    let subtotal = 0;
+
+    itemsEl.innerHTML = validItems.map(({p, qty})=>{
+      subtotal += p.price * qty;
+
+      return `
+        <div class="cart-item">
+          <div class="cart-left">
+            <div class="cart-thumb">
+              <img class="cart-img" src="${productImage(p)}" alt="${p.name}"
+                onerror="this.onerror=null; this.src='/static/assets/img/placeholder.png';">
+            </div>
+
+            <div class="cart-info">
+              <div class="cart-cat">${p.category}</div>
+              <div class="cart-name">${p.name}</div>
+              <div class="cart-meta">${p.unit} • ⭐ ${p.rating}</div>
+
+              <div class="cart-qty">
+                <button class="qty-btn" onclick="setQty('${p.id}', ${qty-1}); render();">−</button>
+                <span class="qty-val">${qty}</span>
+                <button class="qty-btn" onclick="setQty('${p.id}', ${qty+1}); render();">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cart-right">
+            <div class="cart-each">${money(p.price)} each</div>
+            <div class="cart-price">${money(p.price * qty)}</div>
+            <button class="cart-remove" onclick="removeFromCart('${p.id}'); render();">Remove</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    subEl.textContent = money(subtotal);
+    delEl.textContent = money(DELIVERY);
+    handEl.textContent = money(HANDLING);
+    totEl.textContent = money(subtotal + DELIVERY + HANDLING);
+
+    updateCartCount();
+    document.getElementById('checkoutBtn').disabled = false;
+  }
+
+  document.getElementById("clearBtn").onclick = ()=>{
+    localStorage.removeItem("dw_cart");
+    render();
+    toast("Cart cleared ✅");
+  };
+
+  
+  document.getElementById("checkoutBtn").addEventListener("click", ()=> {
+    checkoutNote.style.display = 'none';
+
+    const freshCheckout = buildCheckout(16, 5);
+    if(!freshCheckout || !freshCheckout.items || !freshCheckout.items.length){
+      checkoutNote.style.display = 'block';
+      checkoutNote.textContent = 'Your cart is empty. Add at least one valid product before checkout.';
+      document.getElementById('checkoutBtn').disabled = true;
+      toast('Cart is empty 🛒');
+      render();
+      return;
+    }
+
+    const user = currentUser();
+    if(!user){
+      toast("Please login first ✅");
+      location.href = "{% url 'login' %}?next={% url 'checkout-summary' %}";
+      return;
+    }
+
+    const loc = getLocation();
+    if(!loc){
+      toast("Select delivery location first 📍");
+      location.href = "{% url 'location' %}?next={% url 'checkout-summary' %}";
+      return;
+    }
+
+    location.href = "{% url 'checkout-summary' %}";
+  });
+  render();
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

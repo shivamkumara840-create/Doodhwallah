@@ -1,0 +1,251 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Delivery Address</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=103">
+  <style>
+    .milk-glow, .home-hero::before, .home-hero::after { pointer-events:none !important; }
+    main, .container, .section { position:relative; z-index:5; }
+    .addr-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+    @media(max-width:860px){.addr-grid{grid-template-columns:1fr;}}
+    .panel{background:rgba(255,255,255,.92); border:1px solid rgba(13,27,42,.08); border-radius:18px; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,.08);}
+    .field label{font-weight:900;}
+    textarea.input{min-height:110px; resize:vertical;}
+    .tag-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+    .tag-chip{padding:10px 14px;border-radius:999px;border:1px solid rgba(13,27,42,.1);background:#fff;cursor:pointer;font-weight:800;}
+    .tag-chip.active{background:#dbeafe;border-color:#60a5fa;color:#1d4ed8;}
+    .saved-card{display:block;text-align:left;}
+    .saved-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+    .dw-modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:1200;}
+    .dw-modal.open{display:flex;}
+    .dw-modal-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:22px;box-shadow:0 25px 70px rgba(15,23,42,.25);}
+    .dw-modal-card h3{margin:0 0 10px;color:#16324f;}
+    .dw-modal-card p{margin:0;color:#526377;line-height:1.6;}
+    .dw-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap;}
+  </style>
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}"><div class="logo"></div><div><div style="font-size:16px;">Doodhwallah</div><div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div></div></a>
+      <nav class="nav-links"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a><a href="{% url 'contact' %}">Contact</a></nav>
+      <div class="nav-actions" id="authSlot"></div><button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart</a><a href="{% url 'contact' %}">Contact</a><div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div></div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-head reveal"><div><h2>Manage Addresses</h2><p>Add multiple addresses with tags like Home, Work, Hostel or Other.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;"><a class="btn" href="{% url 'account' %}">My Profile</a><a class="btn" id="backBtn" href="{% url 'checkout-summary' %}">← Back</a></div></div>
+
+  {% if addresses %}
+  <div class="panel reveal" style="margin-bottom:14px;">
+    <h3>Saved Addresses</h3>
+    <div style="display:grid; gap:10px; margin-top:12px;">
+      {% for addr in addresses %}
+        <div class="notice saved-card" id="address-card-{{ addr.id }}">
+          <strong>{{ addr.label }}</strong>{% if addr.is_default %} • Default{% endif %}<br>{{ addr.full_address }}
+          <div class="saved-actions">
+            <button type="button" class="btn ghost saved-address-btn"
+              data-id="{{ addr.id }}" data-label="{{ addr.label|escape }}" data-house="{{ addr.house|escape }}" data-street="{{ addr.street|escape }}" data-landmark="{{ addr.landmark|escape }}" data-pincode="{{ addr.pincode|escape }}" data-full="{{ addr.full_address|escape }}">Edit</button>
+            <button type="button" class="btn delete-address-btn" data-id="{{ addr.id }}" data-label="{{ addr.label|escape }}">Delete</button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="panel reveal">
+    <h3 id="formTitle">Add / Edit Address</h3>
+    <div class="field" style="margin-top:12px;">
+      <label>Address Tag</label>
+      <div class="tag-row">
+        <button class="tag-chip active" type="button" data-tag="Home">Home</button>
+        <button class="tag-chip" type="button" data-tag="Work">Work</button>
+        <button class="tag-chip" type="button" data-tag="Hostel">Hostel</button>
+        <button class="tag-chip" type="button" data-tag="Other">Other</button>
+      </div>
+      <input class="input" id="label" type="text" placeholder="Home / Office / Hostel" value="Home"/>
+    </div>
+    <div class="addr-grid">
+      <div class="field"><label>House / Flat / Building *</label><input class="input" id="house" type="text" placeholder="F-402, Som Vihar" autocomplete="address-line1"/></div>
+      <div class="field"><label>Street / Locality *</label><input class="input" id="street" type="text" placeholder="Near Park / Main Road" autocomplete="address-line2"/></div>
+      <div class="field"><label>Landmark (optional)</label><input class="input" id="landmark" type="text" placeholder="Near Metro / Temple"/></div>
+      <div class="field"><label>Pincode *</label><input class="input" id="pincode" type="text" placeholder="1100XX" inputmode="numeric" maxlength="6" autocomplete="postal-code"/></div>
+    </div>
+
+    <div class="field" style="margin-top:12px;"><label>Full Address (preview)</label><textarea class="input" id="full" placeholder="Auto generated from above fields..." readonly></textarea></div>
+    <div class="notice" id="note" style="display:none;"></div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+      <button class="btn primary" id="saveBtn" type="button">Save Address</button>
+      <button class="btn ghost" id="newBtn" type="button">Add New Address</button>
+      <a class="btn ghost" id="backBtn2" href="{% url 'checkout-summary' %}">← Back to Summary</a>
+    </div>
+  </div>
+</main>
+
+<div class="dw-modal" id="deleteModal" aria-hidden="true">
+  <div class="dw-modal-card">
+    <h3>Delete address?</h3>
+    <p id="deleteModalText">This action will remove the saved address.</p>
+    <div class="dw-modal-actions">
+      <button type="button" class="btn ghost" id="cancelDeleteBtn">Cancel</button>
+      <button type="button" class="btn" id="confirmDeleteBtn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+
+{{ products_data|json_script:"dw-products" }}
+<script>window.DW_PRODUCTS = JSON.parse(document.getElementById("dw-products").textContent || "[]");</script>
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=103"></script>
+<script>
+  const next = new URLSearchParams(location.search).get("next") || "{% url 'checkout-summary' %}";
+  document.getElementById("backBtn").href = next;
+  document.getElementById("backBtn2").href = next;
+
+  const labelEl = document.getElementById("label");
+  const house = document.getElementById("house");
+  const street = document.getElementById("street");
+  const landmark = document.getElementById("landmark");
+  const pincode = document.getElementById("pincode");
+  const full = document.getElementById("full");
+  const note = document.getElementById("note");
+  const formTitle = document.getElementById("formTitle");
+  let currentAddressId = "";
+
+  function syncTag(label){
+    document.querySelectorAll('.tag-chip').forEach(btn=>btn.classList.toggle('active', btn.dataset.tag.toLowerCase() === (label || '').toLowerCase()));
+  }
+  document.querySelectorAll('.tag-chip').forEach(btn=>btn.addEventListener('click',()=>{labelEl.value = btn.dataset.tag; syncTag(labelEl.value);}));
+  labelEl.addEventListener('input', ()=> syncTag(labelEl.value.trim()));
+
+  if(!currentUser()){ location.href = "{% url 'login' %}?next={% url 'address' %}"; }
+
+  function buildPreview(){
+    const text = [house.value.trim(), street.value.trim(), landmark.value.trim(), pincode.value.trim()].filter(Boolean).join(", ");
+    full.value = text;
+    return text;
+  }
+  function resetForm(){
+    currentAddressId = "";
+    labelEl.value = "Home"; house.value = ""; street.value = ""; landmark.value = ""; pincode.value = ""; full.value = "";
+    formTitle.textContent = "Add / Edit Address";
+    syncTag('Home');
+  }
+  function useAddress(addr){
+    if(!addr) return;
+    currentAddressId = addr.id || "";
+    formTitle.textContent = "Edit Address";
+    labelEl.value = addr.label || "Home";
+    house.value = addr.house || "";
+    street.value = addr.street || "";
+    landmark.value = addr.landmark || "";
+    pincode.value = addr.pincode || "";
+    full.value = addr.full || addr.full_address || "";
+    syncTag(labelEl.value);
+    window.scrollTo({top:document.querySelector('main').offsetTop - 20, behavior:'smooth'});
+  }
+
+  document.querySelectorAll('.saved-address-btn').forEach(btn => {
+    btn.addEventListener('click', () => useAddress({id: btn.dataset.id,label: btn.dataset.label,house: btn.dataset.house,street: btn.dataset.street,landmark: btn.dataset.landmark,pincode: btn.dataset.pincode,full: btn.dataset.full}));
+  });
+  document.getElementById('newBtn').addEventListener('click', resetForm);
+  [house, street, landmark, pincode].forEach(el => el.addEventListener("input", buildPreview));
+
+  {% if default_address %}
+  useAddress({id:"{{ default_address.id }}",label:"{{ default_address.label|escapejs }}",house:"{{ default_address.house|escapejs }}",street:"{{ default_address.street|escapejs }}",landmark:"{{ default_address.landmark|escapejs }}",pincode:"{{ default_address.pincode|escapejs }}",full:"{{ default_address.full_address|escapejs }}"});
+  {% else %}
+  resetForm();
+  {% endif %}
+
+  document.getElementById("saveBtn").onclick = async ()=>{
+    note.style.display = "none";
+    const h = house.value.trim(), s = street.value.trim(), p = pincode.value.trim();
+    if(!h || !s || !p){ note.style.display = "block"; note.textContent = "Please fill House, Street and Pincode."; return; }
+    buildPreview();
+    const formData = new URLSearchParams();
+    formData.set('address_id', currentAddressId);
+    formData.set('label', labelEl.value.trim() || 'Home');
+    formData.set('house', h);
+    formData.set('street', s);
+    formData.set('landmark', landmark.value.trim());
+    formData.set('pincode', p);
+    formData.set('set_default', currentAddressId ? '0' : '1');
+    try{
+      const res = await fetch("{% url 'save_address' %}", {method:'POST',headers:{'X-CSRFToken':getCSRFToken(),'Content-Type':'application/x-www-form-urlencoded'},body:formData.toString()});
+      const data = await res.json();
+      if(!res.ok || !data.ok) throw new Error(data.error || 'Could not save address.');
+      if(data.address){
+        setAddress(data.address);
+      }
+      toast(currentAddressId ? 'Address updated ✅' : 'Address saved ✅');
+      setTimeout(() => location.reload(), 700);
+    }catch(err){
+      note.style.display = "block";
+      note.textContent = err.message || "Something went wrong.";
+    }
+  };
+  const deleteModal = document.getElementById('deleteModal');
+  const deleteModalText = document.getElementById('deleteModalText');
+  const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+  let deleteAddressId = '';
+
+  function openDeleteModal(id, label){
+    deleteAddressId = id;
+    deleteModalText.textContent = `Are you sure you want to delete the ${label || 'saved'} address?`;
+    deleteModal.classList.add('open');
+    deleteModal.setAttribute('aria-hidden', 'false');
+  }
+  function closeDeleteModal(){
+    deleteAddressId = '';
+    deleteModal.classList.remove('open');
+    deleteModal.setAttribute('aria-hidden', 'true');
+  }
+
+  document.querySelectorAll('.delete-address-btn').forEach(btn => {
+    btn.addEventListener('click', () => openDeleteModal(btn.dataset.id, btn.dataset.label));
+  });
+  cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+  deleteModal.addEventListener('click', (e) => { if(e.target === deleteModal) closeDeleteModal(); });
+
+  confirmDeleteBtn.addEventListener('click', async () => {
+    if(!deleteAddressId) return;
+    confirmDeleteBtn.disabled = true;
+    try{
+      const res = await fetch(`/address/${deleteAddressId}/delete/`, {
+        method:'POST',
+        headers:{'X-CSRFToken':getCSRFToken(),'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}
+      });
+      const data = await res.json();
+      if(!res.ok || !data.ok) throw new Error(data.error || 'Could not delete address.');
+      const card = document.getElementById(`address-card-${deleteAddressId}`);
+      if(card) card.remove();
+      if(getAddress() && String(getAddress().id) === String(deleteAddressId)){
+        localStorage.removeItem('dw_address');
+      }
+      closeDeleteModal();
+      toast('Address deleted ✅');
+      setTimeout(() => location.reload(), 650);
+    }catch(err){
+      note.style.display = 'block';
+      note.textContent = err.message || 'Something went wrong.';
+      closeDeleteModal();
+    }finally{
+      confirmDeleteBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Home</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1032">
+  
+
+  <!-- ✅ Make HERO full width when right-side removed -->
+  <style>
+    /* Make the hero grid single column */
+    .home-hero-grid{
+      display:grid;
+      grid-template-columns: 1fr !important;
+      gap: 18px;
+      align-items: start;
+    }
+    /* hide the old right side if it still exists anywhere */
+    .hero-side{ display:none !important; }
+    /* make main hero card fill width nicely */
+    .hero-card{
+      width: 100%;
+      max-width: 100%;
+    }
+  </style>
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}">
+        <div class="logo"></div>
+        <div>
+          <div style="font-size:16px;">Doodhwallah</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'products' %}">Products</a>
+        <a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="{% url 'contact' %}">Contact</a>
+        
+
+      </nav>
+
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'products' %}">Products</a>
+
+      <!-- ✅ Location in mobile -->
+      <a href="{% url 'location' %}">📍 <span id="dwLocationTextMobile">Select Location</span></a>
+
+      <a href="{% url 'cart' %}">Cart</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      <div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="home-hero">
+    <div class="dw-bubbles" id="dwBubbles" aria-hidden="true"></div>
+    <div class="container">
+      <div class="home-hero-grid">
+        <div class="hero-card reveal">
+          <div class="hero-badges">
+            <span class="pill">🥛 Fresh</span>
+            <span class="pill">❄️ Chilled</span>
+            <span class="pill">⏱️ On-time</span>
+          </div>
+
+          <h1>Morning milk delivered <br/> at your doorstep — daily.</h1>
+          <p class="hero-sub">
+            Doodhwallah delivers fresh milk, curd, paneer, ghee & daily essentials with premium hygiene and reliable delivery.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn primary" href="{% url 'products' %}">Shop Products →</a>
+            
+            <a class="btn" href="{% url 'contact' %}">Need Help?</a>
+          </div>
+
+          <div class="hero-strip">
+            <div class="mini">
+              <div class="mini-ico">⚡</div>
+              <div>
+                <div class="mini-title">6AM delivery</div>
+                <div class="mini-sub">Daily schedule</div>
+              </div>
+            </div>
+            <div class="mini">
+              <div class="mini-ico">🧊</div>
+              <div>
+                <div class="mini-title">Chilled packaging</div>
+                <div class="mini-sub">Freshness lock</div>
+              </div>
+            </div>
+            <div class="mini">
+              <div class="mini-ico">🧼</div>
+              <div>
+                <div class="mini-title">Hygienic handling</div>
+                <div class="mini-sub">Safe packed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ❌ RIGHT SIDE REMOVED -->
+      </div>
+    </div>
+    <div class="milk-glow"></div>
+  </section>
+
+  <!-- FEATURED SLIDER (AUTO from DW_PRODUCTS) -->
+  <section class="container section">
+    <div class="section-head reveal">
+      <div>
+        <h2>Featured Today</h2>
+        <p>Popular picks — add to cart instantly.</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn" id="featPrev" type="button">‹</button>
+        <button class="btn" id="featNext" type="button">›</button>
+        <a class="btn primary" href="{% url 'product' %}">Explore All →</a>
+      </div>
+    </div>
+
+    <div class="h-slider reveal">
+      <div class="h-track" id="featTrack"></div>
+    </div>
+  </section>
+
+  <!-- ✅ CATEGORIES (FIXED LINKS) -->
+  <section class="container section">
+    <div class="section-head reveal">
+      <div>
+        <h2>Shop by category</h2>
+        <p>Quickly jump to your daily essentials.</p>
+      </div>
+    </div>
+
+    <div class="cat-grid reveal">
+      <a class="cat-tile" href="{% url 'products' %}?cat=Milk">
+        <div class="cat-ico">🥛</div>
+        <div class="cat-name">Milk</div>
+        <div class="cat-sub">Toned • Full cream • Buffalo</div>
+      </a>
+
+      <a class="cat-tile" href="{% url 'products' %}?cat=Curd%20%26%20Lassi">
+        <div class="cat-ico">🥣</div>
+        <div class="cat-name">Curd</div>
+        <div class="cat-sub">Fresh • Probiotic</div>
+      </a>
+
+      <a class="cat-tile" href="{% url 'products' %}?cat=Paneer%20%26%20Cheese">
+        <div class="cat-ico">🧀</div>
+        <div class="cat-name">Paneer</div>
+        <div class="cat-sub">Fresh packs</div>
+      </a>
+
+      <a class="cat-tile" href="{% url 'products' %}?cat=Ghee%20%26%20Butter">
+        <div class="cat-ico">🫙</div>
+        <div class="cat-name">Ghee</div>
+        <div class="cat-sub">Desi • Pure</div>
+      </a>
+
+      <a class="cat-tile" href="{% url 'products' %}?cat=Curd%20%26%20Lassi">
+        <div class="cat-ico">🧃</div>
+        <div class="cat-name">Lassi</div>
+        <div class="cat-sub">Sweet • Masala</div>
+      </a>
+
+      <a class="cat-tile" href="{% url 'products' %}?cat=Daily%20Essentials">
+        <div class="cat-ico">🥚</div>
+        <div class="cat-name">Eggs</div>
+        <div class="cat-sub">6 pcs tray</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="container section">
+    <div class="section-head reveal">
+      <div>
+        <h2>How it works</h2>
+        <p>Super simple — order once, repeat daily.</p>
+      </div>
+    </div>
+
+    <div class="steps reveal">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h4>Choose products</h4>
+        <p>Pick milk, curd, paneer, ghee & more from Products.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h4>Add to cart</h4>
+        <p>Add items instantly, adjust quantity anytime.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h4>Get daily delivery</h4>
+        <p>Chilled & hygienic delivery at your doorstep.</p>
+      </div>
+    </div>
+  </section>
+
+  
+  <!-- FAQ -->
+  <section class="container section">
+    <div class="section-head reveal">
+      <div>
+        <h2>FAQ</h2>
+        <p>Quick answers before you order.</p>
+      </div>
+    </div>
+
+    <div class="faq reveal" id="faq">
+      <button class="faq-q" type="button">
+        <span>What time is delivery?</span>
+        <span class="faq-ico">+</span>
+      </button>
+      <div class="faq-a">
+        Morning delivery is typically around <b>6AM</b> (demo). You can mention slot system later.
+      </div>
+
+      <button class="faq-q" type="button">
+        <span>How does the cart work?</span>
+        <span class="faq-ico">+</span>
+      </button>
+      <div class="faq-a">
+        Cart is stored in <b>LocalStorage</b>, so it stays even after refresh.
+      </div>
+
+      <button class="faq-q" type="button">
+        <span>Can I order one-time without subscription?</span>
+        <span class="faq-ico">+</span>
+      </button>
+      <div class="faq-a">
+        Yes — just add products and checkout (demo flow).
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="container section">
+    <div class="cta reveal">
+      <div>
+        <h3>Ready for fresh mornings?</h3>
+        <p class="muted">Explore products and add to cart in seconds.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn primary" href="{% url 'products' %}">Shop Now →</a>
+        <a class="btn" href="{% url 'contact' %}">Talk to us</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="siteFooter"></footer>
+
+{{ products_data|json_script:"dw-products" }}
+<script>window.DW_PRODUCTS = JSON.parse(document.getElementById("dw-products").textContent || "[]");</script>
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=1032"></script>
+
+<script>
+  // year handled in app.js footer renderer
+
+  // reveal (keep same behavior as your other pages)
+  document.querySelectorAll(".reveal").forEach(el => el.classList.add("show"));
+
+  // Featured slider from DW_PRODUCTS
+  (function initFeatured(){
+    const track = document.getElementById("featTrack");
+    const prev = document.getElementById("featPrev");
+    const next = document.getElementById("featNext");
+    if(!track || !window.DW_PRODUCTS) return;
+
+    const pick = window.DW_PRODUCTS.slice(0, 10); // first 10
+    track.innerHTML = pick.map(p => `
+      <div class="h-card">
+        <div class="h-img">
+          <img src="${(p.images && p.images[0]) ? p.images[0] : (p.img || '/static/assets/img/placeholder.png')}" alt="${p.name}">
+        </div>
+        <div class="h-body">
+          <div class="h-top">
+            <div class="h-name">${p.name}</div>
+            <div class="h-price">${money(p.price)}</div>
+          </div>
+          <div class="h-meta">⭐ ${p.rating || '4.6'} • ${p.unit || ''}</div>
+          <div class="h-tags"><span class="badge">✨ ${p.tag || 'Fresh'}</span></div>
+          <div class="h-actions">
+            <a class="btn" href="{% url 'product' %}?id=${p.id}">View</a>
+            <button class="btn primary" type="button" onclick="addToCart('${p.id}',1)">Add</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    let index = 0;
+    function slideBy(dir){
+      const card = track.querySelector(".h-card");
+      if(!card) return;
+      const gap = 14;
+      const step = card.getBoundingClientRect().width + gap;
+      index = Math.max(0, index + dir);
+      track.scrollTo({ left: index * step, behavior:"smooth" });
+    }
+    prev.onclick = ()=> slideBy(-1);
+    next.onclick = ()=> slideBy(1);
+  })();
+
+  // FAQ accordion
+  (function initFAQ(){
+    const root = document.getElementById("faq");
+    if(!root) return;
+    root.querySelectorAll(".faq-q").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const ans = btn.nextElementSibling;
+        const open = btn.classList.toggle("open");
+        ans.style.maxHeight = open ? ans.scrollHeight + "px" : "0px";
+        btn.querySelector(".faq-ico").textContent = open ? "−" : "+";
+      });
+    });
+    // start closed
+    root.querySelectorAll(".faq-a").forEach(a=> a.style.maxHeight="0px");
+  })();
+
+  // ✨ Floating milk bubbles (hero)
+  (function bubbles(){
+    const wrap = document.getElementById("dwBubbles");
+    if(!wrap) return;
+
+    // create 14 bubbles
+    const count = 14;
+    const w = () => wrap.clientWidth || window.innerWidth;
+
+    wrap.innerHTML = Array.from({length: count}).map(()=> `<span></span>`).join("");
+    [...wrap.children].forEach((b)=>{
+      const left = Math.random() * (w() - 20);
+      const size = 10 + Math.random()*14;
+      const dur = 6 + Math.random()*7;
+      const delay = Math.random()*3.5;
+
+      b.style.left = left + "px";
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.animationDuration = dur + "s";
+      b.style.animationDelay = delay + "s";
+      b.style.opacity = (0.35 + Math.random()*0.5).toFixed(2);
+    });
+
+    // update on resize (light)
+    let t=null;
+    window.addEventListener("resize", ()=>{
+      clearTimeout(t);
+      t=setTimeout(()=> bubbles(), 250);
+    }, {passive:true});
+  })();
+</script>
+
+</body>
+</html>

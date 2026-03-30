@@ -1,0 +1,135 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>DoodhWallah • Select Location</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1031">
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}">
+        <div class="logo"></div>
+        <div>
+          <div style="font-size:16px;">DoodhWallah</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'products' %}">Products</a>
+        <a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="{% url 'contact' %}">Contact</a>
+      </nav>
+
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'products' %}">Products</a>
+
+      <!-- ✅ Location in mobile -->
+      <a href="{% url 'location' %}">📍 <span id="dwLocationTextMobile">Select Location</span></a>
+
+      <a href="{% url 'cart' %}">Cart</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      <div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-head reveal">
+    <div>
+      <h2>Select Delivery Location</h2>
+      <p>Choose your area to see service availability.</p>
+    </div>
+    <a class="btn" href="{% url 'index' %}">← Back</a>
+  </div>
+
+  <div class="panel reveal" style="max-width:720px;">
+    <div class="toolbar" style="margin:0;">
+      <select class="select" id="region"></select>
+      <select class="select" id="area"></select>
+      <button class="btn primary" id="saveLoc" type="button">Save Location</button>
+    </div>
+
+    <div class="notice" style="margin-top:12px;">
+      Tip: After saving, your location will appear in the navbar on every page.
+    </div>
+  </div>
+</main>
+
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=103"></script>
+<script>
+  const REGIONS = {
+    "Delhi": [
+      "Rohini","Pitampura","Model Town","Civil Lines","Karol Bagh","Patel Nagar",
+      "Rajouri Garden","Janakpuri","Dwarka","Uttam Nagar","Saket","Malviya Nagar",
+      "Lajpat Nagar","Kalkaji","Vasant Kunj","Munirka","Mayur Vihar","Preet Vihar"
+    ],
+    "Gurugram": [
+      "DLF Phase 1","DLF Phase 2","DLF Phase 3","DLF Phase 4","DLF Phase 5",
+      "Sushant Lok","Sector 14","Sector 15","Sector 21","Sector 22","Sector 23",
+      "Sector 31","Sector 45","Sector 46","Sector 49","Sector 50","Sector 56"
+    ],
+    "Noida": [
+      "Sector 18","Sector 19","Sector 20","Sector 22","Sector 26","Sector 50",
+      "Sector 52","Sector 62","Sector 63","Sector 75","Sector 76","Sector 78",
+      "Sector 100","Sector 110","Sector 120","Sector 137","Sector 142"
+    ]
+  };
+
+  const regionEl = document.getElementById("region");
+  const areaEl = document.getElementById("area");
+
+  regionEl.innerHTML = Object.keys(REGIONS)
+    .map(r=>`<option value="${r}">${r}</option>`)
+    .join("");
+
+  function fillAreas(){
+    const r = regionEl.value;
+    areaEl.innerHTML = REGIONS[r].map(a=>`<option value="${a}">${a}</option>`).join("");
+  }
+  regionEl.addEventListener("change", fillAreas);
+  fillAreas();
+
+  // preselect saved
+  const saved = getLocation();
+  if(saved && saved.region && REGIONS[saved.region]){
+    regionEl.value = saved.region;
+    fillAreas();
+    if(saved.area) areaEl.value = saved.area;
+  }
+
+  document.getElementById("saveLoc").onclick = ()=>{
+    const region = regionEl.value;
+    const area = areaEl.value;
+
+    setLocation({ region, area, label: `${area}, ${region}` });
+    toast("Location saved ✅");
+
+    // ✅ safer redirect
+    const nextRaw = new URLSearchParams(location.search).get("next");
+    const next = nextRaw ? decodeURIComponent(nextRaw) : "";
+
+    setTimeout(()=> location.href = next || "{% url 'index' %}", 350);
+  };
+</script>
+
+
+
+</body>
+</html>

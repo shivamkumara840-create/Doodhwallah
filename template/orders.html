@@ -1,0 +1,107 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • Orders</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1033">
+  <style>
+    .o-grid{display:grid; gap:14px;}
+    .o-card{background:rgba(255,255,255,.94); border:1px solid rgba(13,27,42,.10); border-radius:20px; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,.06);}
+    .o-head{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;}
+    .o-items{margin-top:10px; display:grid; gap:6px;}
+    .o-pill{display:inline-flex; padding:6px 10px; border-radius:999px; border:1px solid rgba(13,27,42,.10); background:rgba(255,255,255,.75); font-weight:1000; margin-right:8px; margin-top:8px;}
+    .track-wrap{margin-top:14px;}
+    .track-bar{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:8px;}
+    .step{padding:10px 8px; border-radius:14px; border:1px solid rgba(13,27,42,.10); background:#fff; text-align:center; font-size:12px; font-weight:900; opacity:.45;}
+    .step.active{opacity:1; background:rgba(37,99,235,.08); border-color:rgba(37,99,235,.2);}
+    .feedback-box{margin-top:14px; padding:14px; border-radius:16px; background:rgba(248,250,252,.9); border:1px solid rgba(13,27,42,.08);}
+    .feedback-box textarea,.feedback-box select{width:100%; margin-top:8px;}
+  </style>
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+<header><div class="container"><div class="nav"><a class="brand" href="{% url 'index' %}"><div class="logo"></div><div><div style="font-size:16px;">Doodhwallah</div><div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div></div></a><nav class="nav-links"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a><a href="{% url 'contact' %}">Contact</a></nav><div class="nav-actions" id="authSlot"></div><button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button></div><div class="mobile-menu" id="mobileMenu"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart</a><a href="{% url 'contact' %}">Contact</a><div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div></div></div></header>
+
+<main class="container section">
+  <div class="section-head reveal"><div><h2>Order History</h2><p>Track your order status and submit feedback after delivery.</p></div><a class="btn" href="{% url 'account' %}">← Back to Profile</a></div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="{% if message.tags == 'error' %}error{% else %}notice{% endif %}" style="display:block; margin:10px 0;">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  {% if orders_qs %}
+  <div class="o-grid">
+    {% for order in orders_qs %}
+      <div class="o-card reveal">
+        <div class="o-head">
+          <div>
+            <div style="font-weight:1000;">{{ order.order_id }}</div>
+            <div class="small" style="color:var(--muted); font-weight:900; margin-top:6px;">{{ order.created_at }}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:1000;">₹{{ order.total }}</div>
+            <div class="o-pill">{{ order.status_label }}</div>
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="o-pill">{{ order.payment_method }}</span>
+          <span class="o-pill">{{ order.location_area|default:'Location pending' }}</span>
+        </div>
+        <div class="o-items">
+          {% for item in order.items.all %}
+            <div class="small" style="font-weight:900;">• {{ item.product_name }} × {{ item.quantity }} (₹{{ item.price }})</div>
+          {% endfor %}
+        </div>
+        <div class="track-wrap">
+          <div class="small" style="font-weight:900; color:var(--muted);">Order Tracking</div>
+          <div class="track-bar">
+            {% for step in tracking_steps %}
+              <div class="step {% if forloop.counter0 <= order.progress_index %}active{% endif %}">{% if step == "out_for_delivery" %}Out for Delivery{% else %}{{ step|title }}{% endif %}</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% if order.status == 'delivered' %}
+          <div class="feedback-box">
+            {% if order.feedback_obj %}
+              <div style="font-weight:1000;">Your Feedback</div>
+              <div class="small" style="margin-top:8px; font-weight:900;">Rating: {{ order.feedback_obj.rating }} / 5</div>
+              <div style="margin-top:6px;">{{ order.feedback_obj.message|default:'Thanks for your feedback!' }}</div>
+            {% else %}
+              <div style="font-weight:1000;">Share Feedback</div>
+              <form method="post" action="{% url 'submit_feedback' order.order_id %}">
+                {% csrf_token %}
+                <select name="rating" class="input">
+                  <option value="5">5 Stars</option>
+                  <option value="4">4 Stars</option>
+                  <option value="3">3 Stars</option>
+                  <option value="2">2 Stars</option>
+                  <option value="1">1 Star</option>
+                </select>
+                <textarea name="message" class="input" rows="4" placeholder="Tell us about delivery quality, packaging, taste, etc."></textarea>
+                <button class="btn primary" type="submit">Submit Feedback</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="notice" style="display:block;">No orders yet.</div>
+  {% endif %}
+</main>
+
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=1033"></script>
+
+
+
+</body>
+</html>

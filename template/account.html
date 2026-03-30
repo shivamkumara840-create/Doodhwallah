@@ -1,0 +1,187 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Doodhwallah • My Profile</title>
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=103">
+  <style>
+    .profile-shell{display:grid;gap:22px;}
+    .profile-hero{
+      display:grid;grid-template-columns:132px 1fr auto;gap:22px;align-items:center;
+      background:linear-gradient(135deg,#f8fbff 0%,#eef7ff 100%);
+      border:1px solid rgba(13,27,42,.08);border-radius:28px;padding:28px;
+      box-shadow:0 18px 50px rgba(13,27,42,.06);
+    }
+    .profile-avatar{width:132px;height:132px;border-radius:50%;object-fit:cover;border:5px solid rgba(59,130,246,.16);background:#fff;box-shadow:0 12px 30px rgba(37,99,235,.10);}
+    .profile-placeholder{display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:#2563eb;background:linear-gradient(135deg,#eff6ff,#dbeafe);}
+    .profile-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid rgba(13,27,42,.08);font-weight:800;color:#475569;margin-bottom:14px;}
+    .profile-name{font-size:34px;line-height:1.1;margin:0 0 8px;color:#0f172a;}
+    .profile-sub{margin:0;color:#64748b;font-size:16px;display:flex;flex-wrap:wrap;gap:10px;}
+    .profile-sub span{display:inline-flex;align-items:center;gap:8px;}
+    .profile-actions{display:flex;flex-direction:column;gap:12px;min-width:220px;}
+    .profile-actions .btn{justify-content:center;}
+
+    .profile-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;}
+    .profile-card{background:#fff;border:1px solid rgba(13,27,42,.08);border-radius:24px;padding:24px;box-shadow:0 14px 40px rgba(13,27,42,.05);}
+    .profile-card h3{margin:0 0 8px;font-size:24px;color:#0f172a;}
+    .card-sub{margin:0 0 18px;color:#64748b;}
+    .info-list{display:grid;gap:14px;}
+    .info-item{display:flex;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:18px;background:#f8fbff;border:1px solid rgba(59,130,246,.10);}
+    .info-label{font-size:13px;font-weight:800;letter-spacing:.04em;color:#64748b;text-transform:uppercase;}
+    .info-value{font-size:17px;font-weight:800;color:#0f172a;text-align:right;word-break:break-word;}
+
+    .shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+    .shortcut-card{display:block;padding:18px;border-radius:20px;text-decoration:none;color:inherit;background:#fff;border:1px solid rgba(13,27,42,.08);box-shadow:0 10px 24px rgba(13,27,42,.05);transition:.25s ease;}
+    .shortcut-card:hover{transform:translateY(-3px);border-color:rgba(37,99,235,.24);box-shadow:0 16px 34px rgba(37,99,235,.10);}
+    .shortcut-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,#eff6ff,#dbeafe);margin-bottom:12px;}
+    .shortcut-card h4{margin:0 0 6px;font-size:18px;color:#0f172a;}
+    .shortcut-card p{margin:0;color:#64748b;font-size:14px;line-height:1.55;}
+
+    .address-stack{display:grid;gap:12px;}
+    .address-tile{padding:16px 18px;border-radius:18px;background:#f8fbff;border:1px solid rgba(59,130,246,.10);}
+    .address-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px;}
+    .address-label{font-size:17px;font-weight:900;color:#0f172a;}
+    .address-chip{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:900;}
+    .address-line{margin:0;color:#475569;line-height:1.6;}
+    .empty-note{padding:16px 18px;border-radius:18px;background:#f8fbff;border:1px dashed rgba(59,130,246,.22);color:#475569;}
+
+    @media(max-width:980px){
+      .profile-hero{grid-template-columns:100px 1fr;}
+      .profile-actions{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;min-width:unset;}
+      .profile-grid{grid-template-columns:1fr;}
+    }
+    @media(max-width:640px){
+      .profile-hero{grid-template-columns:1fr;padding:22px;}
+      .profile-avatar{width:100px;height:100px;}
+      .profile-name{font-size:28px;}
+      .profile-sub{font-size:15px;}
+      .shortcut-grid{grid-template-columns:1fr;}
+      .info-item{flex-direction:column;}
+      .info-value{text-align:left;}
+      .address-head{flex-direction:column;align-items:flex-start;}
+    }
+  </style>
+  <link rel="icon" type="image/png" href="{% static 'assets/img/favicon.png' %}">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="{% url 'index' %}"><div class="logo"></div><div><div style="font-size:16px;">Doodhwallah</div><div style="font-size:12px;color:var(--muted);font-weight:800;">Milk Delivery</div></div></a>
+      <nav class="nav-links"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart <span class="cart-count" id="cartCount">0</span></a><a href="{% url 'contact' %}">Contact</a></nav>
+      <div class="nav-actions" id="authSlot"></div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu"><a href="{% url 'index' %}">Home</a><a href="{% url 'products' %}">Products</a><a href="{% url 'cart' %}">Cart</a><a href="{% url 'contact' %}">Contact</a><div style="display:flex; gap:10px; padding:10px 10px;" id="authSlotMobile"></div></div>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-head reveal">
+    <div>
+      <h2>My Profile</h2>
+      <p>Your account details and quick actions in one simple place.</p>
+    </div>
+  </div>
+
+  <div class="profile-shell">
+    <section class="profile-hero reveal">
+      {% if profile and profile.profile_picture %}
+        <img class="profile-avatar" src="{{ profile.profile_picture.url }}" alt="Profile picture">
+      {% else %}
+        <div class="profile-avatar profile-placeholder">{{ current_user_data.name|slice:':1'|upper }}</div>
+      {% endif %}
+
+      <div>
+        <div class="profile-badge">👋 Welcome back</div>
+        <h1 class="profile-name">{{ current_user_data.name }}</h1>
+        <p class="profile-sub">
+          <span>📧 {{ current_user_data.email }}</span>
+          <span>📞 {{ current_user_data.phone|default:'Phone not added' }}</span>
+        </p>
+      </div>
+
+      <div class="profile-actions">
+        <a class="btn primary" href="{% url 'edit_profile' %}">Edit Profile</a>
+        <a class="btn" href="{% url 'address' %}">Manage Address</a>
+      </div>
+    </section>
+
+    <div class="profile-grid">
+      <section class="profile-card reveal">
+        <h3>Personal Information</h3>
+        <p class="card-sub">Keep your details updated for smoother delivery and communication.</p>
+        <div class="info-list">
+          <div class="info-item">
+            <div class="info-label">Full Name</div>
+            <div class="info-value">{{ current_user_data.name }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Email Address</div>
+            <div class="info-value">{{ current_user_data.email }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Phone Number</div>
+            <div class="info-value">{{ current_user_data.phone|default:'Not added yet' }}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="profile-card reveal">
+        <h3>Quick Actions</h3>
+        <p class="card-sub">Open the sections you use most without going through extra pages.</p>
+        <div class="shortcut-grid">
+          <a class="shortcut-card" href="{% url 'edit_profile' %}">
+            <div class="shortcut-icon">✏️</div>
+            <h4>Edit Profile</h4>
+            <p>Change your name, phone number and profile picture.</p>
+          </a>
+          <a class="shortcut-card" href="{% url 'address' %}">
+            <div class="shortcut-icon">📍</div>
+            <h4>Manage Address</h4>
+            <p>Add, update or delete your delivery addresses.</p>
+          </a>
+          <a class="shortcut-card" href="{% url 'payment' %}">
+            <div class="shortcut-icon">💳</div>
+            <h4>Payment History</h4>
+            <p>Check your past payment details and payment status.</p>
+          </a>
+          <a class="shortcut-card" href="{% url 'orders' %}">
+            <div class="shortcut-icon">📦</div>
+            <h4>My Orders</h4>
+            <p>View your order list and latest delivery progress.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <section class="profile-card reveal">
+      <h3>Saved Addresses</h3>
+      <p class="card-sub">Your delivery addresses are shown here for quick reference.</p>
+      {% if addresses %}
+        <div class="address-stack">
+          {% for addr in addresses %}
+            <div class="address-tile">
+              <div class="address-head">
+                <div class="address-label">{{ addr.label }}</div>
+                {% if addr.is_default %}<span class="address-chip">Default</span>{% endif %}
+              </div>
+              <p class="address-line">{{ addr.full_address }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-note">No address saved yet. Add your delivery address to make checkout faster.</div>
+      {% endif %}
+    </section>
+  </div>
+</main>
+
+{{ current_user_data|json_script:"dw-current-user" }}
+{{ flash_messages|json_script:"dw-flash-messages" }}
+<script>window.DW_CURRENT_USER = JSON.parse(document.getElementById("dw-current-user").textContent || "null");</script>
+<script src="{% static 'assets/js/app.js' %}?v=103"></script>
+</body>
+</html>
